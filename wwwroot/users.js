@@ -204,9 +204,10 @@ function createLastSeenCell(user) {
     const canvas = document.createElement("canvas");
     canvas.width = SPARKLINE_WIDTH_PIXELS;
     canvas.height = SPARKLINE_HEIGHT_PIXELS;
-    canvas.className = "mt-1";
+    canvas.className = "mt-1 cursor-pointer";
     cell.appendChild(canvas);
     renderSparklineChart(canvas, user.dailyActivity || [], user.status === "Blocked");
+    bindSparklineHoverEvents(canvas, user.dailyActivity || []);
     return cell;
 }
 
@@ -255,6 +256,7 @@ function getSparklineTooltipElement() {
         tooltipElement = document.createElement("div");
         tooltipElement.id = "sparklineTooltip";
         tooltipElement.className = "hidden fixed z-50 pointer-events-none bg-zinc-900 text-white rounded-md px-2.5 py-1.5 text-[13px] whitespace-nowrap shadow-sm";
+        tooltipElement.style.transform = "translate(-50%, -100%)";
         document.body.appendChild(tooltipElement);
     }
     return tooltipElement;
@@ -287,22 +289,29 @@ function formatTooltipTimestamp(point) {
     });
 }
 
-function renderExternalSparklineTooltip(context, dailyActivity) {
-    const tooltipElement = getSparklineTooltipElement();
-    const tooltipModel = context.tooltip;
-    if (tooltipModel.opacity === 0 || !tooltipModel.dataPoints || tooltipModel.dataPoints.length === 0) {
-        hideSparklineTooltip();
+function bindSparklineHoverEvents(canvas, dailyActivity) {
+    if (dailyActivity.length === 0) {
         return;
     }
-    const pointIndex = tooltipModel.dataPoints[0].dataIndex;
-    const point = dailyActivity[pointIndex];
-    tooltipElement.textContent = formatTooltipTimestamp(point);
-    const canvasRect = context.chart.canvas.getBoundingClientRect();
-    tooltipElement.classList.remove("hidden");
-    const leftPosition = canvasRect.left + tooltipModel.caretX - tooltipElement.offsetWidth / CENTER_DIVISOR;
-    const topPosition = canvasRect.top - tooltipElement.offsetHeight - TOOLTIP_VERTICAL_GAP_PIXELS;
-    tooltipElement.style.left = `${Math.max(TOOLTIP_VIEWPORT_MARGIN_PIXELS, leftPosition)}px`;
-    tooltipElement.style.top = `${Math.max(TOOLTIP_VIEWPORT_MARGIN_PIXELS, topPosition)}px`;
+    canvas.addEventListener("mousemove", (event) => {
+        const canvasRect = canvas.getBoundingClientRect();
+        const mouseX = event.clientX - canvasRect.left;
+        const barIndex = Math.min(
+            dailyActivity.length - 1,
+            Math.max(0, Math.floor((mouseX / canvasRect.width) * dailyActivity.length))
+        );
+        const point = dailyActivity[barIndex];
+        const tooltipElement = getSparklineTooltipElement();
+        tooltipElement.textContent = formatTooltipTimestamp(point);
+        const barCenterX = canvasRect.left + ((barIndex + 0.5) / dailyActivity.length) * canvasRect.width;
+        const barTopY = canvasRect.top - TOOLTIP_VERTICAL_GAP_PIXELS;
+        tooltipElement.style.left = `${barCenterX}px`;
+        tooltipElement.style.top = `${barTopY}px`;
+        tooltipElement.classList.remove("hidden");
+    });
+    canvas.addEventListener("mouseleave", () => {
+        hideSparklineTooltip();
+    });
 }
 
 function renderSparklineChart(canvas, dailyActivity, isBlocked) {
@@ -333,10 +342,7 @@ function renderSparklineChart(canvas, dailyActivity, isBlocked) {
             animation: false,
             plugins: {
                 legend: { display: false },
-                tooltip: {
-                    enabled: false,
-                    external: (context) => renderExternalSparklineTooltip(context, dailyActivity)
-                }
+                tooltip: { enabled: false }
             },
             scales: {
                 x: { display: false },
