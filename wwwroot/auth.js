@@ -45,10 +45,13 @@ function bindPasswordToggle(buttonId, inputId) {
 function showVerificationQueryStatus() {
     const parameters = new URLSearchParams(window.location.search);
     const verifiedValue = parameters.get(VERIFIED_PARAM_NAME);
+    const resetValue = parameters.get("reset");
     if (verifiedValue === "true") {
         showStatus("Email confirmed. You can sign in now.", false);
     } else if (verifiedValue === "false") {
         showStatus("Confirmation link is invalid or expired.", true);
+    } else if (resetValue === "true") {
+        showStatus("Password updated. You can sign in now.", false);
     }
 }
 
@@ -155,7 +158,7 @@ async function handleResetPasswordSubmit(event) {
             showStatus(payload.error || "Failed to update password.", true);
             return;
         }
-        showStatus(payload.message || "Password updated.", false);
+        window.location.href = "/login.html?reset=true";
         document.getElementById("resetPasswordForm").reset();
     } catch {
         showStatus("Unable to reach server.", true);
