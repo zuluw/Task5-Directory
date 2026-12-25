@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318181b'/%3E%3Ccircle cx='16' cy='12' r='4.5' fill='%23ffffff'/%3E%3Cpath d='M8 25c0-4.2 3.6-7 8-7s8 2.8 8 7' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: "Inter", system-ui, sans-serif;
+        }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="min-h-screen bg-zinc-50 text-zinc-900 font-sans antialiased flex items-center justify-center p-4">
+    <main class="w-full max-w-[380px] bg-white border border-zinc-200 rounded-xl p-8">
+        <div class="flex items-center gap-2 mb-7">
+            <i data-lucide="users" class="w-5 h-5 text-zinc-900"></i>
+            <span class="text-lg font-semibold tracking-tight text-zinc-900">Directory</span>
+        </div>
+
+        <h1 class="text-base font-semibold text-zinc-900 mb-5">Create account</h1>
+
+        <div id="statusMessage" class="hidden mb-4 rounded-lg border px-3 py-2.5 text-[13px]"></div>
+
+        <div id="verificationBox" class="hidden mb-4 rounded-lg bg-zinc-50 border border-zinc-200 p-3 text-[13px] text-zinc-700">
+            <a id="verificationLink" href="#" class="font-medium text-zinc-900 underline">
+                Click here to verify email
+            </a>
+        </div>
+
+        <form id="registerForm" class="space-y-4">
+            <div class="space-y-1.5">
+                <label for="registerFullName" class="block text-[13px] font-medium text-zinc-700">Full name</label>
+                <input id="registerFullName" type="text" required placeholder="Alex Clare"
+                       class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900">
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="registerEmail" class="block text-[13px] font-medium text-zinc-700">Email</label>
+                <input id="registerEmail" type="email" required autocomplete="email" placeholder="name@company.com"
+                       class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900">
+            </div>
+
+            <div class="space-y-1.5">
+                <label for="registerPassword" class="block text-[13px] font-medium text-zinc-700">Password</label>
+                <div class="relative">
+                    <input id="registerPassword" type="password" required minlength="1" autocomplete="new-password" placeholder="Password"
+                           class="w-full bg-white border border-zinc-300 rounded-lg px-3 py-2 pr-9 text-sm text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900">
+                    <button id="toggleRegisterPassword" type="button" aria-label="Toggle password visibility" title="Toggle password visibility"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 cursor-pointer">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button id="registerSubmitButton" type="submit"
+                    class="w-full bg-zinc-900 hover:bg-zinc-800 disabled:opacity-50 text-white py-2.5 rounded-lg text-sm font-medium cursor-pointer">
+                Register
+            </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-zinc-100 text-[13px] text-zinc-600">
+            Have an account?
+            <a href="/login.html" class="font-medium text-zinc-900 hover:underline">Sign in</a>
+        </div>
+    </main>
+
+    <script src="auth.js"></script>
+</body>
+</html>

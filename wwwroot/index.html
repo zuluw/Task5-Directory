@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2318181b'/%3E%3Ccircle cx='16' cy='12' r='4.5' fill='%23ffffff'/%3E%3Cpath d='M8 25c0-4.2 3.6-7 8-7s8 2.8 8 7' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: "Inter", system-ui, sans-serif;
+        }
+    </style>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+</head>
+<body class="min-h-screen bg-zinc-50 text-zinc-900 font-sans antialiased">
+    <header class="bg-white border-b border-zinc-200 px-4 sm:px-8 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 whitespace-nowrap">
+                <i data-lucide="users" class="w-5 h-5 text-zinc-900"></i>
+                <span class="text-lg font-semibold text-zinc-900 tracking-tight">Directory</span>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div id="currentUserInfo" class="text-[13px] text-zinc-600 hidden sm:block"></div>
+                <button id="logoutButton" type="button" title="Sign out"
+                        class="bg-white hover:bg-zinc-50 border border-zinc-300 text-zinc-900 rounded-lg px-3 py-1.5 text-[13px] font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+                    <i data-lucide="log-out" class="w-4 h-4 text-zinc-600"></i>
+                    <span>Sign out</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-8 py-6 space-y-4">
+        <div id="statusBanner" class="hidden rounded-lg border px-4 py-2.5 text-[13px] font-medium"></div>
+
+        <section class="bg-white border border-zinc-200 rounded-xl overflow-hidden">
+            <div class="px-4 py-3 border-b border-zinc-200 bg-zinc-50 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2" role="toolbar" aria-label="User actions">
+                    <button id="blockButton" type="button" disabled title="Block selected users"
+                            class="bg-white hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed border border-zinc-300 text-zinc-900 rounded-lg px-3 py-1.5 text-[13px] font-medium flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Block</span>
+                    </button>
+                    <button id="unblockButton" type="button" disabled title="Unblock selected users" aria-label="Unblock selected users"
+                            class="bg-white hover:bg-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed border border-zinc-300 text-zinc-900 rounded-lg p-1.5 cursor-pointer">
+                        <i data-lucide="lock-open" class="w-4 h-4"></i>
+                    </button>
+                    <button id="deleteButton" type="button" disabled title="Delete selected users" aria-label="Delete selected users"
+                            class="bg-white hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed border border-zinc-300 text-rose-700 rounded-lg p-1.5 cursor-pointer">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                    <button id="deleteUnverifiedButton" type="button" disabled title="Delete all unverified users" aria-label="Delete all unverified users"
+                            class="bg-white hover:bg-rose-50 disabled:opacity-40 disabled:cursor-not-allowed border border-zinc-300 text-rose-700 rounded-lg p-1.5 cursor-pointer">
+                        <i data-lucide="user-x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="filterInput" type="text" placeholder="Filter"
+                           class="w-full bg-white border border-zinc-300 rounded-lg pl-9 pr-3 py-1.5 text-[13px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none focus:border-zinc-900 focus:ring-1 focus:ring-zinc-900">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse tabular-nums">
+                    <thead>
+                        <tr class="border-b border-zinc-200 bg-white text-[13px] font-semibold text-zinc-700">
+                            <th class="w-12 px-4 py-3 text-center">
+                                <input id="selectAllCheckbox" type="checkbox" aria-label="Select all users" title="Select all users"
+                                       class="w-4 h-4 rounded border-zinc-300 accent-zinc-900 cursor-pointer">
+                            </th>
+                            <th class="px-4 py-3 whitespace-nowrap">
+                                <button type="button" data-sort="name" class="sort-header inline-flex items-center gap-1 hover:text-zinc-900 cursor-pointer">
+                                    <span>Name</span>
+                                    <span class="sort-indicator text-zinc-500"></span>
+                                </button>
+                            </th>
+                            <th class="px-4 py-3 whitespace-nowrap">
+                                <button type="button" data-sort="email" class="sort-header inline-flex items-center gap-1 hover:text-zinc-900 cursor-pointer">
+                                    <span>Email</span>
+                                    <span class="sort-indicator text-zinc-500"></span>
+                                </button>
+                            </th>
+                            <th class="px-4 py-3 whitespace-nowrap">
+                                <button type="button" data-sort="status" class="sort-header inline-flex items-center gap-1 hover:text-zinc-900 cursor-pointer">
+                                    <span>Status</span>
+                                    <span class="sort-indicator text-zinc-500"></span>
+                                </button>
+                            </th>
+                            <th class="px-4 py-3 whitespace-nowrap">
+                                <button type="button" data-sort="lastLogin" class="sort-header inline-flex items-center gap-1 hover:text-zinc-900 cursor-pointer">
+                                    <span>Last seen</span>
+                                    <span class="sort-indicator text-zinc-500"></span>
+                                </button>
+                            </th>
+                            <th class="px-4 py-3 whitespace-nowrap">
+                                <button type="button" data-sort="registeredAt" class="sort-header inline-flex items-center gap-1 hover:text-zinc-900 cursor-pointer">
+                                    <span>Registered</span>
+                                    <span class="sort-indicator text-zinc-500"></span>
+                                </button>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody" class="divide-y divide-zinc-100 text-sm"></tbody>
+                </table>
+            </div>
+
+            <div id="emptyState" class="hidden px-4 py-10 text-center text-[13px] text-zinc-600">
+                No users match the filter.
+            </div>
+        </section>
+    </main>
+
+    <script src="users.js"></script>
+</body>
+</html>
